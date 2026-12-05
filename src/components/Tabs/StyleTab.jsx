@@ -5,10 +5,26 @@ import { MarkerIconPreview } from '../MarkerIconPreview';
 
 
 
-const pickerIconColor = (color) => {
-  const [r, g, b] = color.replace('#', '').match(/.{2}/g).map((part) => parseInt(part, 16));
-  return (r * 299 + g * 587 + b * 114) / 1000 > 160 ? '#395652' : '#fff';
-};
+const FILL_COLORS = ['#6366f1', '#ec4899', '#14b8a6', '#f59e0b', '#8b5cf6', '#ef4444', '#0ea5e9', '#22c55e', '#f43f5e', '#a855f7'];
+
+const ColorPalette = ({ label, value, onChange }) => (
+  <div className="fill-color-picker">
+    <div className="fill-color-label">{label}</div>
+    <div className="fill-color-palette" role="group" aria-label={label}>
+      {FILL_COLORS.map(color => (
+        <button key={color} type="button" className="fill-color-swatch"
+          style={{ backgroundColor: color }}
+          aria-label={`Select ${label.toLowerCase()} ${color}`}
+          aria-pressed={value?.toLowerCase() === color}
+          title={color.toUpperCase()} onClick={() => onChange(color)} />
+      ))}
+      <label className="fill-color-custom" title={`Choose a custom ${label.toLowerCase()}`}>
+        <span style={{ backgroundColor: value }} aria-hidden="true" />
+        <input type="color" aria-label={`Custom ${label.toLowerCase()}`} value={value || '#ffffff'} onChange={event => onChange(event.target.value)} />
+      </label>
+    </div>
+  </div>
+);
 
 export const StyleTab = ({
   defaultBeamwidth,
@@ -89,6 +105,7 @@ export const StyleTab = ({
   return (
     <div className="panel-enter style-panel">
       <section className="sidebar-section intro-section compact">
+        <div className="section-kicker intro-step">STEP 03</div>
         <h1>Customize sector styling.</h1>
         <p>Configure antenna spread angles, coverage distance, sector colors and tower pins.</p>
       </section>
@@ -156,10 +173,12 @@ export const StyleTab = ({
               </label>
               <select
                 className="field-control"
+                aria-label="Beamwidth column"
+                title={mapping?.BeamCategory || 'Select column…'}
                 value={mapping?.BeamCategory || ''}
                 onChange={(e) => { setBeamSearch(''); setMapping((prev) => ({ ...prev, BeamCategory: e.target.value })); }}
               >
-                <option value="">-- Select Column --</option>
+                <option value="">Select column…</option>
                 {headers.map((h) => (
                   <option key={h} value={h}>
                     {h}
@@ -220,11 +239,7 @@ export const StyleTab = ({
                   )}
                 </div>
               </div>
-            ) : (
-              <div className="field-help" style={{ marginTop: '4px' }}>
-                Select a column above to map distinct categories to antenna beamwidths.
-              </div>
-            )}
+            ) : null}
           </div>
         )}
 
@@ -292,10 +307,12 @@ export const StyleTab = ({
               </label>
               <select
                 className="field-control"
+                aria-label="Radius column"
+                title={mapping?.RadiusCategory || 'Select column…'}
                 value={mapping?.RadiusCategory || ''}
                 onChange={(e) => { setRadiusSearch(''); setMapping((prev) => ({ ...prev, RadiusCategory: e.target.value })); }}
               >
-                <option value="">-- Select Column --</option>
+                <option value="">Select column…</option>
                 {headers.map((h) => (
                   <option key={h} value={h}>
                     {h}
@@ -356,11 +373,7 @@ export const StyleTab = ({
                   )}
                 </div>
               </div>
-            ) : (
-              <div className="field-help" style={{ marginTop: '4px' }}>
-                Select a column above to map distinct categories to coverage radiuses.
-              </div>
-            )}
+            ) : null}
           </div>
         )}
 
@@ -382,7 +395,7 @@ export const StyleTab = ({
               className={`analysis-tab ${colorMode === 'default' ? 'active' : ''}`}
               onClick={() => setColorMode('default')}
             >
-              <span>Default</span>
+              <span>Single Color</span>
             </button>
             <button
               type="button"
@@ -391,7 +404,7 @@ export const StyleTab = ({
               className={`analysis-tab ${colorMode === 'category' ? 'active' : ''}`}
               onClick={() => setColorMode('category')}
             >
-              <span>By Category</span>
+              <span>Categorized</span>
             </button>
             <button
               type="button"
@@ -405,84 +418,7 @@ export const StyleTab = ({
           </div>
         </div>
 
-        {/* DEFAULT MODE — Sector Color Selector */}
-        {colorMode === 'default' && (
-          <div className="mapping-field" style={{ marginBottom: '6px' }}>
-            {/* Live Preview + Label */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '10px',
-                marginBottom: '10px',
-                padding: '8px 10px',
-                background: 'var(--theme-card, #f4f4f4)',
-                border: '1px solid var(--theme-field-border, #c9c9c9)',
-                borderRadius: '4px',
-              }}
-            >
-              {/* Dot preview */}
-              <div
-                style={{
-                  width: 28,
-                  height: 28,
-                  borderRadius: '50%',
-                  background: defaultSectorColor,
-                  border: '2px solid #fff',
-                  boxShadow: '0 0 0 1px #cfdad7',
-                  flexShrink: 0,
-                }}
-              />
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--theme-text, #133a36)' }}>
-                  Default Sector Color
-                </div>
-                <div style={{ fontSize: '9px', color: 'var(--theme-muted, #68827e)', fontFamily: 'monospace' }}>
-                  {(defaultSectorColor || '#ffffff').toUpperCase()}
-                </div>
-              </div>
-              {/* Inline color input */}
-              <label
-                title="Pick custom color"
-                style={{
-                  position: 'relative',
-                  width: 26,
-                  height: 26,
-                  borderRadius: 4,
-                  border: '1px solid #cfdad7',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  background: defaultSectorColor,
-                  flexShrink: 0,
-                }}
-              >
-                <input
-                  type="color"
-                  aria-label="Default Sector Color"
-                  value={defaultSectorColor || '#ffffff'}
-                  onChange={(e) => setDefaultSectorColor(e.target.value)}
-                  style={{
-                    position: 'absolute',
-                    inset: 0,
-                    opacity: 0,
-                    width: '100%',
-                    height: '100%',
-                    cursor: 'pointer',
-                    border: 'none',
-                    padding: 0,
-                  }}
-                />
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={pickerIconColor(defaultSectorColor)} strokeWidth="2.5" style={{ pointerEvents: 'none' }}>
-                  <path d="M12 20h9" />
-                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-                </svg>
-              </label>
-            </div>
-
-          </div>
-        )}
+        {colorMode === 'default' && <ColorPalette label="Fill Color" value={defaultSectorColor} onChange={setDefaultSectorColor} />}
 
         {/* BY CATEGORY MODE */}
         {colorMode === 'category' && (
@@ -494,10 +430,12 @@ export const StyleTab = ({
               </label>
               <select
                 className="field-control"
+                aria-label="Color column"
+                title={mapping?.ColorCode || 'Select column…'}
                 value={mapping?.ColorCode || ''}
                 onChange={(e) => { setColorSearch(''); setMapping((prev) => ({ ...prev, ColorCode: e.target.value })); }}
               >
-                <option value="">-- Select Column --</option>
+                <option value="">Select column…</option>
                 {headers.map((h) => (
                   <option key={h} value={h}>
                     {h}
@@ -553,11 +491,7 @@ export const StyleTab = ({
                   )}
                 </div>
               </div>
-            ) : (
-              <div className="field-help" style={{ marginTop: '4px' }}>
-                Select a column above to assign colors per distinct category.
-              </div>
-            )}
+            ) : null}
           </div>
         )}
 
@@ -571,6 +505,8 @@ export const StyleTab = ({
               </label>
               <select
                 className="field-control"
+                aria-label="Color column"
+                title={mapping?.ColorCode || 'Select column…'}
                 value={mapping?.ColorCode || ''}
                 onChange={(e) => setMapping((prev) => ({ ...prev, ColorCode: e.target.value }))}
               >
@@ -691,7 +627,7 @@ export const StyleTab = ({
               className={`analysis-tab ${siteColorMode === 'default' ? 'active' : ''}`}
               onClick={() => setSiteColorMode('default')}
             >
-              <span>Default</span>
+              <span>Single Color</span>
             </button>
             <button
               type="button"
@@ -700,66 +636,21 @@ export const StyleTab = ({
               className={`analysis-tab ${siteColorMode === 'category' ? 'active' : ''}`}
               onClick={() => setSiteColorMode('category')}
             >
-              <span>By Category</span>
+              <span>Categorized</span>
             </button>
           </div>
         </div>
 
-        {/* DEFAULT MODE — Vector Point Color Selector */}
         {siteColorMode === 'default' && (
-          <div className="mapping-field" style={{ marginBottom: '6px' }}>
-            {/* Live Preview + Label */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '10px',
-                marginBottom: '10px',
-                padding: '8px 10px',
-                background: 'var(--theme-card, #f4f4f4)',
-                border: '1px solid var(--theme-field-border, #c9c9c9)',
-                borderRadius: '4px',
-              }}
-            >
+          <>
+            <button type="button" className="site-icon-selector marker-icon-control" aria-label="Choose site marker icon" onClick={() => setIconPickerTarget({})}>
               {siteIcon?.type === 'ge_icon'
                 ? <MarkerIconPreview url={siteIcon.url} color={defaultSiteColor} label={siteIcon.name || 'Selected marker'} />
                 : <span className="site-icon-circle" style={{ background: siteIcon?.type === 'none' ? 'transparent' : defaultSiteColor, borderStyle: siteIcon?.type === 'none' ? 'dashed' : 'solid' }} />}
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--theme-text, #133a36)' }}>
-                  {siteIcon?.type === 'none' ? 'No Icon' : 'Default Marker Color'}
-                </div>
-                <div style={{ fontSize: '9px', color: 'var(--theme-muted, #68827e)', fontFamily: 'monospace' }}>
-                  {siteIcon?.type === 'none' ? 'Site marker hidden' : (defaultSiteColor || '#ffffff').toUpperCase()}
-                </div>
-              </div>
-              {/* Inline color input */}
-              <button
-                type="button"
-                title="Choose site marker icon"
-                aria-label="Choose site marker icon"
-                onClick={() => setIconPickerTarget({})}
-                style={{
-                  position: 'relative',
-                  width: 26,
-                  height: 26,
-                  borderRadius: 4,
-                  border: '1px solid #cfdad7',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  background: defaultSiteColor,
-                  flexShrink: 0,
-                }}
-              >
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={pickerIconColor(defaultSiteColor || '#ffffff')} strokeWidth="2.5" style={{ pointerEvents: 'none' }}>
-                  <path d="M12 20h9" />
-                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-                </svg>
-              </button>
-            </div>
-
-          </div>
+              <span><strong>{siteIcon?.type === 'none' ? 'No Icon' : siteIcon?.name || 'Site Marker'}</strong><small>{siteIcon?.type === 'none' ? 'Site marker hidden' : 'Choose marker icon'}</small></span>
+              <span className="site-icon-change">Change…</span>
+            </button>
+          </>
         )}
 
         {/* BY CATEGORY MODE */}
@@ -772,10 +663,12 @@ export const StyleTab = ({
               </label>
               <select
                 className="field-control"
+                aria-label="Marker icon column"
+                title={mapping?.SiteColorColumn || 'Select column…'}
                 value={mapping?.SiteColorColumn || ''}
                 onChange={(e) => { setSiteColorSearch(''); setMapping((prev) => ({ ...prev, SiteColorColumn: e.target.value })); }}
               >
-                <option value="">-- Select Column --</option>
+                <option value="">Select column…</option>
                 {headers.map((h) => (
                   <option key={h} value={h}>
                     {h}
@@ -830,11 +723,7 @@ export const StyleTab = ({
                   )}
                 </div>
               </div>
-            ) : (
-              <div className="field-help" style={{ marginTop: '4px' }}>
-                Select a column above to assign marker icons and colors per category.
-              </div>
-            )}
+            ) : null}
           </div>
         )}
       </section>

@@ -6,10 +6,11 @@ import (
 	"encoding/base64"
 	"fmt"
 	"math"
+	"sort"
 )
 
 // Replace Google's automatic title and directions with the formatted description.
-const earthBalloonStyle = `<BalloonStyle><bgColor>ffffffff</bgColor><textColor>ff3d4021</textColor><text><![CDATA[$[description]]]></text></BalloonStyle>`
+const earthBalloonStyle = `<BalloonStyle><bgColor>ffffffff</bgColor><textColor>ff000000</textColor><text><![CDATA[$[description]]]></text></BalloonStyle>`
 const earthEmptySnippet = `<Snippet maxLines="0"></Snippet>`
 
 // Coord represents a [lat, lon] pair
@@ -166,7 +167,10 @@ func BuildKMZ(payload KMZPayload) ([]byte, error) {
 
 	// Sectors folder
 	kml.WriteString("<Folder><name>Sectors</name>")
-	for _, sec := range payload.Sectors {
+	// Sort a copy so caller data retains its original order.
+	sectors := append([]KMZSectorItem(nil), payload.Sectors...)
+	sort.SliceStable(sectors, func(i, j int) bool { return sectors[i].Radius > sectors[j].Radius })
+	for _, sec := range sectors {
 		kmlColor := HexToKmlColor(sec.HexColor, sec.Opacity)
 		polyCoords := CalculateSectorPolygon(sec.Lat, sec.Lon, sec.Az, sec.Bw, sec.Radius)
 
@@ -187,8 +191,8 @@ func BuildKMZ(payload KMZPayload) ([]byte, error) {
 			labelLon := sec.Lon + (middle[1]-sec.Lon)*0.6
 			geometry = fmt.Sprintf(`<MultiGeometry>%s<Point><coordinates>%.6f,%.6f,0</coordinates></Point></MultiGeometry>`, polygon, labelLon, labelLat)
 		}
-		fmt.Fprintf(&kml, `<Placemark><name>%s</name>%s<description><![CDATA[%s]]></description><Style><IconStyle><scale>0</scale></IconStyle><LabelStyle><scale>%s</scale></LabelStyle><LineStyle><color>%s</color><width>1</width></LineStyle><PolyStyle><color>%s</color></PolyStyle>%s</Style>%s</Placemark>`,
-			EscapeXML(sec.Name), earthEmptySnippet, sec.Description, labelScale, kmlColor, kmlColor, earthBalloonStyle, geometry)
+		fmt.Fprintf(&kml, `<Placemark><name>%s</name>%s<description><![CDATA[%s]]></description><Style><IconStyle><scale>0</scale></IconStyle><LabelStyle><scale>%s</scale></LabelStyle><LineStyle><width>0</width></LineStyle><PolyStyle><color>%s</color><colorMode>normal</colorMode><fill>1</fill><outline>0</outline></PolyStyle>%s</Style>%s</Placemark>`,
+			EscapeXML(sec.Name), earthEmptySnippet, sec.Description, labelScale, kmlColor, earthBalloonStyle, geometry)
 	}
 	kml.WriteString("</Folder>")
 	kml.WriteString("</Document></kml>")

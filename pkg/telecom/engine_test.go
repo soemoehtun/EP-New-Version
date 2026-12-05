@@ -3,6 +3,7 @@ package telecom
 import (
 	"archive/zip"
 	"bytes"
+	"encoding/xml"
 	"io"
 	"strings"
 	"testing"
@@ -95,6 +96,9 @@ func TestBuildKMZ(t *testing.T) {
 			str := string(content)
 			if strings.Count(str, "<BalloonStyle>") != 2 {
 				t.Error("Both site and sector styles must use the custom balloon layout")
+			}
+			if strings.Count(str, "<textColor>ff000000</textColor>") != 2 {
+				t.Error("Site and sector balloons must use black text")
 			}
 			if strings.Count(str, "$[description]") != 2 || strings.Contains(str, "$[geDirections]") {
 				t.Error("Balloon styles must show only the formatted description")
@@ -209,5 +213,65 @@ func TestKMZMarkerOpacityAndCustomIcon(t *testing.T) {
 		if !strings.Contains(strings.ToLower(entries["doc.kml"]), strings.ToLower(expected)) {
 			t.Errorf("missing marker setting %s", expected)
 		}
+	}
+}
+
+func TestSectorFillOrderAndColors(t *testing.T) {
+	payload := KMZPayload{Sectors: []KMZSectorItem{
+		{Name: "medium", Lat: 16.8, Lon: 96.1, Radius: 200, Bw: 35, HexColor: "#0EA5E9", Opacity: 100},
+		{Name: "short", Lat: 16.8, Lon: 96.1, Radius: 100, Bw: 35, HexColor: "#10B981", Opacity: 100},
+		{Name: "large", Lat: 16.8, Lon: 96.1, Radius: 300, Bw: 35, HexColor: "#F59E0B", Opacity: 100},
+	}}
+	data, err := BuildKMZ(payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	reader, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, file := range reader.File {
+		if file.Name != "doc.kml" {
+			continue
+		}
+		stream, err := file.Open()
+		if err != nil {
+			t.Fatal(err)
+		}
+		var doc struct {
+			Document struct {
+				Folders []struct {
+					Placemarks []struct {
+						Name  string `xml:"name"`
+						Style struct {
+							Poly struct {
+								Color   string `xml:"color"`
+								Mode    string `xml:"colorMode"`
+								Fill    int    `xml:"fill"`
+								Outline int    `xml:"outline"`
+							} `xml:"PolyStyle"`
+						} `xml:"Style"`
+					} `xml:"Placemark"`
+				} `xml:"Folder"`
+			} `xml:"Document"`
+		}
+		err = xml.NewDecoder(stream).Decode(&doc)
+		stream.Close()
+		if err != nil {
+			t.Fatal(err)
+		}
+		sectors := doc.Document.Folders[1].Placemarks
+		if len(sectors) != 3 {
+			t.Fatalf("expected 3 sectors, got %d", len(sectors))
+		}
+		for i, expected := range []struct{ name, color string }{{"large", "FF0B9EF5"}, {"medium", "FFE9A50E"}, {"short", "FF81B910"}} {
+			got := sectors[i]
+			if got.Name != expected.name || strings.ToUpper(got.Style.Poly.Color) != expected.color || got.Style.Poly.Mode != "normal" || got.Style.Poly.Fill != 1 || got.Style.Poly.Outline != 0 {
+				t.Errorf("unexpected sector output: %+v", got)
+			}
+		}
+	}
+	if payload.Sectors[0].Name != "medium" {
+		t.Fatal("export changed the caller's sector order")
 	}
 }

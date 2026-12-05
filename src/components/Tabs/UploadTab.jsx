@@ -6,7 +6,7 @@ import { readKmlDocuments, parseKmlPointsAsync, collectFieldNames } from '../../
 import { importVectorFiles } from '../../utils/vectorImport';
 import { GIS_FEATURE } from '../../utils/gisAppearance';
 import { createSampleData, SAMPLE_COLUMNS } from '../../utils/sampleData';
-import { ChevronDown, Upload, Table2, Sparkles, FolderOpen } from 'lucide-react';
+import { ChevronDown, Upload, Table2, Sparkles } from 'lucide-react';
 
 export const UploadTab = ({
   data,
@@ -173,6 +173,7 @@ export const UploadTab = ({
   return (
     <div className="panel-enter file-input-panel">
       <div className="sidebar-section intro-section">
+        <div className="section-kicker intro-step">STEP 01</div>
         <h1>Load your site data.</h1>
         <p>Load your site coordinates to map your cells and create a KMZ file.</p>
       </div>
@@ -190,28 +191,27 @@ export const UploadTab = ({
         }}
       >
         <div className="import-upload-label">
-          <span id="site-file-label">All Sites file</span>
+          <span id="site-file-label">File Dataset</span>
           <span role="status">{loading ? 'importing…' : data.length > 0 ? 'loaded' : 'required'}</span>
         </div>
         <button
           type="button"
-          className={`import-dropzone${loading ? ' is-importing' : ''}`}
+          className={`import-dropzone${loading ? ' is-importing' : data.length === 0 ? ' is-empty' : ''}`}
           disabled={loading}
           aria-labelledby="site-file-label import-drop-title"
           onClick={() => fileInputRef.current?.click()}
         >
           {data.length > 0 && !loading
             ? <Table2 size={17} strokeWidth={1.8} aria-hidden="true" />
-            : <FolderOpen size={17} strokeWidth={1.8} aria-hidden="true" />}
+            : <Upload size={18} strokeWidth={1.8} aria-hidden="true" />}
           <span className="import-file-description">
             <strong id="import-drop-title" title={fileName || undefined}>
-              {loading ? importProgress?.name || 'Importing file…' : data.length > 0 ? fileName : 'No file selected'}
+              {loading ? importProgress?.name || 'Importing file…' : data.length > 0 ? fileName : 'Drop file to upload'}
             </strong>
             {!loading && data.length > 0 && <span>{`${selectedSheet ? `${selectedSheet} · ` : ''}${data.length.toLocaleString()} rows · ${headers.length.toLocaleString()} columns`}</span>}
+            {!loading && data.length === 0 && <span className="import-format-note">CSV · TSV · XLSX · XLS · TXT · KML · KMZ · ZIP/SHP · TAB</span>}
           </span>
-          {!loading && <span className="import-browse-label">{data.length > 0 ? 'Replace…' : 'Browse…'}</span>}
         </button>
-        {!loading && data.length === 0 && <><p className="import-drop-hint">Drop your file here or click Browse.</p><p className="import-format-note">CSV · TSV · XLSX · XLS · TXT · KML · KMZ · ZIP/SHP · TAB</p></>}
         {loading && <div className="import-render-progress" role="status" aria-live="polite">
           <div className="action-button action-blue import-render-banner"><Upload size={14} aria-hidden="true" />{importProgress?.label || 'Importing file'}…</div>
           <div className="progress-row">

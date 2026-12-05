@@ -1,15 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo, useLayoutEffect } from 'react';
-import { Search, X, BookOpen, Moon, Sun, ZoomIn, ZoomOut, Crosshair, Compass } from 'lucide-react';
-import { Guidelines } from '../Modal/Guidelines';
-
-import { DesktopMapIcon } from './DesktopMapIcon';
+import { Search, X } from 'lucide-react';
 
 export const MapToolbar = ({
-  baseMap,
-  setBaseMap,
-  mapTool,
-  setMapTool,
-  onNavigate,
   searchTerm,
   setSearchTerm,
   headers,
@@ -18,13 +10,11 @@ export const MapToolbar = ({
   filterValue,
   setFilterValue,
   uniqueFilterValues,
-  data,
   filteredData,
   mapping,
   onSelectSite,
 }) => {
-  const [showGuidelines, setShowGuidelines] = useState(false);
-  const [theme, setTheme] = useState(() => {
+  const [theme] = useState(() => {
     try { return localStorage.getItem('kmz-theme') === 'dark' ? 'dark' : 'light'; }
     catch { return 'light'; }
   });
@@ -32,7 +22,6 @@ export const MapToolbar = ({
     document.documentElement.dataset.theme = theme;
     try { localStorage.setItem('kmz-theme', theme); } catch { /* Storage may not be available. */ }
   }, [theme]);
-  const dark = theme === 'dark';
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const containerRef = useRef(null);
 
@@ -111,11 +100,10 @@ export const MapToolbar = ({
     }
   };
 
-  const totalPoints = data.length;
   const activeCount = filteredData.length;
 
   return (
-    <div className="map-toolbar">
+    <div className="map-toolbar map-toolbar-minimal">
       <div className="toolbar-search-group" role="group" aria-label="Search and filter">
       {/* Search Input Box */}
       <div className="map-search" ref={containerRef} style={{ position: 'relative' }}>
@@ -222,33 +210,7 @@ export const MapToolbar = ({
         )}
       </div>
 
-      <div className="toolbar-count" role="status" aria-label={`${activeCount.toLocaleString()} matching points out of ${totalPoints.toLocaleString()} total`}>
-        <strong>{activeCount.toLocaleString()}</strong><span className="toolbar-count-total">/ {totalPoints.toLocaleString()} points</span>
       </div>
-      </div>
-      <div className="map-toolbar-tools desktop-map-tools">
-        <div className="desktop-tool-group desktop-navigation-group" role="group" aria-label="Map navigation">
-          <button className="desktop-box-zoom-button" type="button" title="Box Zoom" aria-label="Box Zoom" aria-pressed={mapTool === 'box'} onClick={() => setMapTool(mapTool === 'box' ? null : 'box')}><DesktopMapIcon kind="box" /></button>
-          <button type="button" title="Zoom in" aria-label="Zoom in" onClick={() => onNavigate('zoom-in')}><ZoomIn aria-hidden="true" /></button>
-          <button type="button" title="Zoom out" aria-label="Zoom out" onClick={() => onNavigate('zoom-out')}><ZoomOut aria-hidden="true" /></button>
-          <button type="button" title="Center map / fit all features" aria-label="Center map" onClick={() => onNavigate('center')}><Crosshair aria-hidden="true" /></button>
-          <button type="button" title="Reset direction to north" aria-label="Reset map direction" onClick={() => onNavigate('north')}><Compass aria-hidden="true" /></button>
-        </div>
-        <div className="desktop-tool-group" role="group" aria-label="Map drawing tools">
-          <button type="button" title="Add Placemark" aria-label="Add Placemark" aria-pressed={mapTool === 'placemark'} onClick={() => setMapTool(mapTool === 'placemark' ? null : 'placemark')}><DesktopMapIcon kind="placemark" /></button>
-          <button type="button" title="Add Polygon" aria-label="Draw Polygon" aria-pressed={mapTool === 'polygon'} onClick={() => setMapTool(mapTool === 'polygon' ? null : 'polygon')}><DesktopMapIcon kind="polygon" /><span className="toolbar-tool-label">Polygon</span></button>
-          <button type="button" title="Add Path" aria-label="Add Path" aria-pressed={mapTool === 'path'} onClick={() => setMapTool(mapTool === 'path' ? null : 'path')}><DesktopMapIcon kind="path" /></button>
-          <button type="button" title="Add Circle" aria-label="Add Circle" aria-pressed={mapTool === 'circle'} onClick={() => setMapTool(mapTool === 'circle' ? null : 'circle')}><DesktopMapIcon kind="circle" /></button>
-          <button className="desktop-ruler-button" type="button" title="Ruler" aria-label="Ruler" aria-pressed={mapTool === 'ruler'} onClick={() => setMapTool(mapTool === 'ruler' ? null : 'ruler')}><DesktopMapIcon kind="ruler" /><span className="toolbar-tool-label">Ruler</span></button>
-        </div>
-        <div className="map-style-segmented" role="group" aria-label="Map style">
-          <button type="button" title="OpenStreetMap" aria-pressed={baseMap === 'osm'} onClick={() => setBaseMap('osm')}>OSM</button>
-          <button type="button" title="Satellite" aria-pressed={baseMap === 'satellite'} onClick={() => setBaseMap('satellite')}>SAT</button>
-        </div>
-        <button className="desktop-guide-button" type="button" title="Guidelines" aria-label="Open Guidelines" aria-haspopup="dialog" onClick={() => setShowGuidelines(true)}><BookOpen size={20} aria-hidden="true" /></button>
-        <button className="desktop-theme-button" type="button" title={dark ? 'Switch to light mode' : 'Switch to dark mode'} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} aria-pressed={dark} onClick={() => setTheme(dark ? 'light' : 'dark')}>{dark ? <Sun size={20} aria-hidden="true" /> : <Moon size={20} aria-hidden="true" />}</button>
-      </div>
-      {showGuidelines && <Guidelines onClose={() => setShowGuidelines(false)} />}
     </div>
   );
 };

@@ -63,6 +63,7 @@ func main() {
 	js.Global().Set("GoWasm_CalculateSectorPolygon", js.FuncOf(CalculateSectorPolygonJS))
 	js.Global().Set("GoWasm_GenerateKMZ", js.FuncOf(GenerateKMZ))
 	js.Global().Set("GoWasm_Ready", js.ValueOf(true))
+	js.Global().Set("GoWasm_SectorStyleVersion", js.ValueOf(1))
 	js.Global().Set("GoWasm_CenteredIcons", js.ValueOf(true))
 	js.Global().Set("GoWasm_EmptySnippets", js.ValueOf(true))
 	js.Global().Set("GoWasm_LabelVisibility", js.ValueOf(true))

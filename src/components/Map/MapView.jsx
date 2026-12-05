@@ -50,7 +50,6 @@ const applyMapAppearance = (map, { opacity, iconScale, visibility, markerStyles 
   }
   const display = (enabled) => enabled !== false ? 'visible' : 'none';
   map.setLayoutProperty('ep-beams-fill', 'visibility', display(visibility?.beams));
-  map.setLayoutProperty('ep-beams-outline', 'visibility', display(visibility?.beams));
   map.setLayoutProperty('ep-sites-circle', 'visibility', display(visibility?.siteMarkers));
   if (map.getLayer('ep-sites-icons')) map.setLayoutProperty('ep-sites-icons', 'visibility', iconsReady ? display(visibility?.siteMarkers) : 'none');
   map.setLayoutProperty('ep-sites-labels', 'visibility', visibility?.siteLabels ? 'visible' : 'none');
@@ -244,20 +243,13 @@ export const MapView = ({
         id: 'ep-beams-fill',
         type: 'fill',
         source: 'ep-beams-source',
+        // Larger sectors render first so shorter radii stay visible on top.
+        layout: { 'fill-sort-key': ['-', ['get', 'radius']] },
         paint: {
+          // Suppress automatic edge strokes that show through overlapping fills.
+          'fill-antialias': false,
           'fill-color': ['get', 'color'],
           'fill-opacity': Math.max(0.08, Math.min(1.0, (opacity || 50) / 100)),
-        },
-      });
-
-      map.addLayer({
-        id: 'ep-beams-outline',
-        type: 'line',
-        source: 'ep-beams-source',
-        paint: {
-          'line-color': ['get', 'color'],
-          'line-width': 1.5,
-          'line-opacity': 0.9,
         },
       });
 

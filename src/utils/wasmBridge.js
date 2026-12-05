@@ -81,6 +81,8 @@ export const calculateSectorPolygonFallback = (lat, lon, az, bw, rad) => {
 
 // High-speed KMZ generation via Go WASM
 export const generateKMZWasm = (payload) => {
+  // Old engines still export outlines and the unsorted overlapping fills.
+  if (window.GoWasm_SectorStyleVersion !== 1) return null;
   // Older cached engines omit the empty Places-panel snippet.
   if (!window.GoWasm_EmptySnippets) return null;
   if (!window.GoWasm_LabelVisibility) return null;

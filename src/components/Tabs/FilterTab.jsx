@@ -11,11 +11,14 @@ export const FilterTab = ({
   onRestoreOriginal,
   onCalculateAndDraw,
   onExportKMZ,
+  exportProgress,
+  exportError,
   onClearData,
 }) => {
   return (
     <div className="panel-enter export-panel">
       <div className="sidebar-section intro-section">
+        <div className="section-kicker intro-step">STEP 04</div>
         <h1>Generate & export layers.</h1>
         <p>Calculate sector geometries client-side and export 3D Google Earth KMZ packages.</p>
       </div>
@@ -34,7 +37,7 @@ export const FilterTab = ({
           <button
             type="button"
             className="action-button action-blue"
-            disabled={dataLength === 0 || isDrawing}
+            disabled={dataLength === 0 || isDrawing || Boolean(exportProgress)}
             onClick={onCalculateAndDraw}
           >
             <Play size={14} />
@@ -58,19 +61,30 @@ export const FilterTab = ({
           <button
             type="button"
             className="action-button action-green"
-            disabled={dataLength === 0}
+            disabled={dataLength === 0 || Boolean(exportProgress)}
             onClick={onExportKMZ}
             style={{ marginTop: '4px' }}
           >
             <Download size={14} />
-            <span>Export KMZ (Earth 3D)</span>
+            <span>{exportProgress ? 'Exporting KMZ…' : 'Export KMZ (Earth 3D)'}</span>
           </button>
+
+          {exportProgress && <div role="status" aria-live="polite">
+            <div className="progress-row">
+              <div className="progress-track" role="progressbar" aria-label={exportProgress.phase} aria-valuemin={0} aria-valuemax={100} aria-valuenow={exportProgress.percent}>
+                <div className="progress-fill" style={{ width: `${exportProgress.percent}%` }} />
+              </div>
+              <span className="progress-pct">{exportProgress.percent}%</span>
+            </div>
+            <p className="field-help">{exportProgress.phase}</p>
+          </div>}
+          {exportError && <p role="alert" className="kmz-export-error">{exportError}</p>}
 
           {/* Clear Session Button */}
           <button
             type="button"
             className="action-button action-red"
-            disabled={dataLength === 0}
+            disabled={dataLength === 0 || Boolean(exportProgress)}
             onClick={onClearData}
             style={{ marginTop: '6px' }}
           >

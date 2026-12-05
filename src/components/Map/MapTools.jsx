@@ -143,7 +143,7 @@ export const MapTools = ({ map, mode, onModeChange, savedMeasurements = [], meas
       }} onPointerCancel={() => { origin.current = null; setBox(null); }}>
       {box && <div className="map-tool-rectangle" style={box} />}
     </div>
-    {createPortal(<div ref={panelRef} className={`map-tool-panel floating-map-tool${isRuler || isCircle ? ' ruler-panel' : ''}${isCircle ? ' circle-panel' : ''}`} role="region" aria-label={toolTitle}>
+    {mode !== 'box' && createPortal(<div ref={panelRef} className={`map-tool-panel floating-map-tool${isRuler || isCircle ? ' ruler-panel' : ''}${isCircle ? ' circle-panel' : ''}`} role="region" aria-label={toolTitle}>
       <div className="map-tool-title draggable-window-header" {...dragHandle}><strong>{toolTitle}</strong><button type="button" aria-label="Close map tool" onClick={() => onModeChange(null)}>×</button></div>
       {isCircle ? <>
         <p>Measure the circumference or area of a circle on the ground. Click the center, then the edge.</p>
@@ -153,7 +153,7 @@ export const MapTools = ({ map, mode, onModeChange, savedMeasurements = [], meas
           <span>Circumference</span><output aria-label="Circle circumference">{(circle.circumference / ({ m: 1, km: 1000, mi: 1609.344, ft: .3048 }[unit])).toFixed(2)}</output><span>{unitLabel}</span>
         </div>
         <div className="ruler-actions"><span>{points.length} / 2 points</span><button type="button" disabled={points.length !== 2 || distance <= 0} onClick={() => openGeometryProperties({ coordinates: measurementCircle(points, 192), distance: circle.circumference, radius: distance, geometryType: 'Polygon', area: circle.area })}>Save</button><button type="button" disabled={!points.length} onClick={() => { setPoints([]); setCircleHover(null); }}>Clear</button></div>
-      </> : mode === 'box' ? <p>Drag a rectangle to zoom. Press Esc to cancel.</p> : isPlacemark ? <><p>Click the map to position your placemark.</p>{points.length > 0 && <p>{points[0][1].toFixed(6)}, {points[0][0].toFixed(6)}</p>}<div className="ruler-actions"><button type="button" disabled={!points.length} onClick={openPlacemarkPicker}>Save</button><button type="button" disabled={!points.length} onClick={() => setPoints([])}>Clear</button></div></> : <>
+      </> : isPlacemark ? <><p>Click the map to position your placemark.</p>{points.length > 0 && <p>{points[0][1].toFixed(6)}, {points[0][0].toFixed(6)}</p>}<div className="ruler-actions"><button type="button" disabled={!points.length} onClick={openPlacemarkPicker}>Save</button><button type="button" disabled={!points.length} onClick={() => setPoints([])}>Clear</button></div></> : <>
         {mode === 'path' && <p>Click multiple points to draw a path, then Save.</p>}
         <div className="ruler-measurement-grid">
           <label htmlFor="ruler-distance-unit">{shape === 'line' ? 'Distance' : 'Perimeter'}</label>

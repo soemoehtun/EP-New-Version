@@ -88,7 +88,6 @@ const IconDialog = ({ onClose, currentIcon, onSelect, onExport, isExportMode, fe
         }
       }}>
       <header className="earth-icon-titlebar draggable-window-header" {...dragHandle}>
-        <div className="earth-window-controls"><button type="button" aria-label="Close icon picker" onClick={onClose} /><span /><span /></div>
         <span id="earth-icon-title">Icon</span>
       </header>
       <div className="earth-icon-settings">

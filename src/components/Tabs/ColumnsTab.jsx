@@ -44,6 +44,7 @@ export const ColumnsTab = ({
   return (
     <div className="panel-enter coordinate-panel">
       <div className="sidebar-section intro-section">
+        <div className="section-kicker intro-step">STEP 02</div>
         <h1>Configure coordinate fields.</h1>
         <p>Map your columns to identify site names, cell IDs, and geographic coordinates.</p>
       </div>

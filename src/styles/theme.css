@@ -363,7 +363,7 @@
 }
 /* Wrap tools on narrow screens instead of clipping the last buttons. */
 @media (max-width: 760px) {
-  .map-toolbar .desktop-map-tools { display: flex; grid-column: 1 / -1; grid-row: 2; margin-left: 0; width: 100%; min-width: 0; max-width: 100%; flex-wrap: wrap; overflow: visible; justify-content: flex-start; gap: 4px; }
+  .map-toolbar .desktop-map-tools { display: flex; grid-column: 1 / -1; grid-row: 2; margin-left: 0; width: 100%; min-width: 0; max-width: 100%; flex-wrap: wrap; overflow: visible; justify-content: flex-end; gap: 4px; }
   .map-toolbar .desktop-tool-group { display: contents; }
   .map-toolbar .desktop-map-tools button { flex: 0 0 36px; width: 36px; min-width: 36px; min-height: 32px; height: 32px; padding: 2px; }
   .map-toolbar .desktop-map-tools .desktop-layer-button { height: 32px; flex: 0 0 126px; }
@@ -444,7 +444,7 @@
 .map-toolbar .toolbar-search-group .map-search:focus-within { background: #fff; }
 .map-toolbar .toolbar-search-group .toolbar-divider { background: #c9c9c9; }
 .map-toolbar .toolbar-search-group .status-filter { background: #eaeaea; align-self: stretch; display: flex; align-items: center; border-radius: 0 3px 3px 0; }
-.map-toolbar .toolbar-search-group { max-width: 610px; }
+.map-toolbar .toolbar-search-group { max-width: 560px; flex: 0 1 560px; }
 .map-toolbar .toolbar-search-group .status-filter { border-radius: 0; }
 .map-toolbar .toolbar-search-group .toolbar-count { order: 0; align-self: stretch; min-height: 0; min-width: 0; flex: none; margin: 0; padding-inline: 8px; border-left: 1px solid #c9c9c9; background: #eaeaea; border-radius: 0 3px 3px 0; }
 @media (max-width: 760px) {
@@ -491,11 +491,11 @@
   .map-workspace { container-type: inline-size; container-name: map-workspace; }
   .map-toolbar .toolbar-search-group { order: 0; }
   .map-toolbar .toolbar-count { order: 1; margin-left: 0; min-width: 0; padding-inline: 2px; }
-  .map-toolbar .desktop-map-tools { order: 2; margin-left: 0; justify-content: flex-start; }
+  .map-toolbar .desktop-map-tools { order: 2; margin-left: auto; justify-content: flex-end; }
 }
 @container map-workspace (min-width: 1200px) {
-  .map-toolbar .toolbar-search-group { max-width: none; flex: 1 1 300px; }
-  .map-toolbar .desktop-map-tools { margin-left: 0; flex: 0 0 auto; }
+  .map-toolbar .toolbar-search-group { max-width: 560px; flex: 0 1 560px; }
+  .map-toolbar .desktop-map-tools { margin-left: auto; flex: 0 0 auto; }
 }
 [data-theme="dark"] .sidebar .tabs, [data-theme="dark"] .sidebar .tabs button, [data-theme="dark"] .sidebar .tabs button.active { background: transparent; border-color: var(--window-border); }
 [data-theme="dark"] .sidebar .tabs button:hover:not(.active), [data-theme="dark"] .map-toolbar .desktop-map-tools button:hover, [data-theme="dark"] .map-toolbar .desktop-map-tools .desktop-layer-button:hover { background: #343b42; }
@@ -558,3 +558,129 @@
 [data-theme="dark"] .workspace-tabs { background: #252525; border-color: #484848; }
 [data-theme="dark"] :is(.workspace-tabs > button,.workspace-data-tab) { background: #303030; border-color: #505050; color: #b6c5d5; }
 [data-theme="dark"] .workspace-tabs > button[aria-selected="true"], [data-theme="dark"] .workspace-data-tab.active { background: #3b424b; border-bottom-color: #3b424b; color: #b8d6fa; }
+
+/* Give each toolbar group and its buttons room to breathe. */
+.map-toolbar .desktop-map-tools { gap: 10px; }
+.map-toolbar .desktop-tool-group { gap: 5px; }
+.map-toolbar .desktop-map-tools .map-style-segmented { margin-inline: 0; gap: 5px; }
+@media (max-width: 760px) {
+  .map-toolbar .desktop-map-tools { gap: 8px; }
+}
+
+/* Shrink search before wrapping the desktop toolbar. */
+@media (min-width: 761px) {
+  .map-toolbar { flex-wrap: nowrap; }
+  .map-toolbar .toolbar-search-group { flex: 0 1 560px; min-width: 160px; }
+  .map-toolbar .desktop-map-tools { flex: 0 0 auto; flex-wrap: nowrap; margin-left: auto; }
+}
+@container map-workspace (max-width: 620px) {
+  .map-toolbar { flex-wrap: wrap; }
+  .map-toolbar .toolbar-search-group { flex: 1 1 100%; max-width: none; }
+  .map-toolbar .desktop-map-tools { flex-wrap: wrap; }
+}
+
+/* Flat search, column filter, and count as in the reference. */
+:root .map-toolbar.map-toolbar-minimal { display: flex; min-height: 44px; height: auto; flex: 0 0 auto; padding: 7px 14px; background: #e4e4e4; border-bottom: 1px solid #c5c5c5; }
+:root .map-toolbar-minimal .toolbar-search-group { display: flex; flex: 0 1 520px; width: 100%; min-width: 0; max-width: 100%; height: 30px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+:root .map-toolbar-minimal .toolbar-search-group .map-search { flex: 1 1 300px; min-width: 70px; padding: 0; background: transparent; }
+:root .map-toolbar-minimal .map-search input { color: #395b78; font-size: 12px; padding-inline: 8px; }
+:root .map-toolbar-minimal .map-search input::placeholder { color: #657b90; }
+:root .map-toolbar-minimal .toolbar-search-icon { flex: none; color: #657b90; }
+:root .map-toolbar-minimal .toolbar-search-group .toolbar-divider { flex: 0 0 1px; height: 20px; margin-inline: 12px; background: #c5c5c5; }
+:root .map-toolbar-minimal .toolbar-search-group .status-filter { flex: 0 1 auto; max-width: 42%; padding: 0; background: transparent; border-radius: 0; }
+:root .map-toolbar-minimal .status-filter select { color: #657b8d; font-size: 11px; font-weight: 650; max-width: 115px; }
+:root .map-toolbar-minimal .toolbar-search-group .toolbar-count { flex: none; order: 0; min-width: 0; margin: 0 0 0 8px; padding: 0; border: 0; background: transparent; color: #657b8d; font-size: 11px; }
+:root .map-toolbar-minimal .toolbar-count strong { color: #2e6b9f; font-size: 13px; }
+:root[data-theme="dark"] .map-toolbar.map-toolbar-minimal { background: #242424; border-color: #414141; }
+:root[data-theme="dark"] .map-toolbar-minimal .map-search input { color: #c4d8ec; }
+:root[data-theme="dark"] .map-toolbar-minimal .map-search input::placeholder, :root[data-theme="dark"] .map-toolbar-minimal .status-filter select, :root[data-theme="dark"] .map-toolbar-minimal .toolbar-search-group .toolbar-count { color: #a9b7c9; }
+:root[data-theme="dark"] .map-toolbar-minimal .toolbar-count strong { color: #a6c9f5; }
+:root[data-theme="dark"] .map-toolbar-minimal .toolbar-search-group .toolbar-divider { background: #525252; }
+
+:root:not([data-theme="dark"]) .map-toolbar.map-toolbar-minimal { background: #e4e4e4; border-color: #c5c5c5; }
+
+/* File input reference: one centered, clickable drop target. */
+.sidebar .file-input-panel .import-dropzone.is-empty { flex-direction: column; align-items: center; justify-content: center; min-height: 84px; padding: 8px 10px; gap: 5px; border: 1px dashed #aebcca; border-radius: 7px; background: #f0f0f0; text-align: center; box-shadow: none; }
+.sidebar .file-input-panel .import-dropzone.is-empty > svg { color: #2c6db3; }
+.sidebar .file-input-panel .import-dropzone.is-empty .import-file-description { flex: none; width: 100%; align-items: center; padding: 0; gap: 4px; }
+.sidebar .file-input-panel .import-dropzone.is-empty strong { font-size: 11px; font-weight: 700; color: #344258; }
+.sidebar .file-input-panel .import-dropzone.is-empty .import-format-note { margin: 0; font-size: 9px; line-height: 1.4; color: #657b8d; }
+.sidebar .file-input-panel .import-dropzone.is-empty:hover, .sidebar .file-input-panel .import-card.dragging .import-dropzone.is-empty { background: #edf4fb; border-color: #2c6db3; }
+[data-theme="dark"] .sidebar .file-input-panel .import-dropzone.is-empty { background: #242424; border-color: #525252; }
+[data-theme="dark"] .sidebar .file-input-panel .import-dropzone.is-empty strong { color: #e6e6e6; }
+[data-theme="dark"] .sidebar .file-input-panel .import-dropzone.is-empty .import-format-note { color: #b6c5d5; }
+[data-theme="dark"] .sidebar .file-input-panel .import-dropzone.is-empty:hover, [data-theme="dark"] .sidebar .file-input-panel .import-card.dragging .import-dropzone.is-empty { background: #303841; border-color: #90bfff; }
+
+[data-theme="dark"] .sidebar .file-input-panel .import-dropzone.is-empty > svg { color: #90bfff; }
+
+/* Keep sidebar tabs evenly sized, with contained hover and focus states. */
+.sidebar .tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center; height: 40px; flex: 0 0 40px; padding: 0 8px; gap: 4px; }
+.sidebar .tabs button, .sidebar .tabs button.active { min-width: 0; height: 30px; margin: 0; padding: 0 4px; gap: 5px; border: 0; border-radius: 4px; white-space: nowrap; font-size: 10px; box-shadow: none; }
+.sidebar .tabs button::after { bottom: -5px; left: 18%; right: 18%; border-radius: 2px 2px 0 0; }
+.sidebar .tabs button:hover:not(.active) { background: #d9e3ed; }
+.sidebar .tabs button:focus-visible { outline: 2px solid var(--window-accent); outline-offset: -2px; }
+[data-theme="dark"] .sidebar .tabs button:hover:not(.active) { background: #343f4c; }
+
+/* Preview shares the available workspace equally with the map. */
+.map-workspace.has-data-preview > .map-frame,
+.map-workspace.has-data-preview > .workspace-data-panel { flex: 1 1 0; min-height: 0; }
+.map-workspace.has-data-preview > .workspace-data-panel { border-top: 1px solid var(--window-border); }
+.data-preview-heading .data-preview-close { display: grid; place-items: center; flex: none; width: 28px; height: 28px; margin-left: 0; padding: 0; border-radius: 4px; color: var(--window-ink); }
+.data-preview-heading .data-preview-close:hover { background: var(--window-hover); }
+.data-preview-heading .data-preview-close:focus-visible { outline: 2px solid var(--window-accent); outline-offset: -2px; }
+
+/* Align loaded file details beside the file icon. */
+.sidebar .file-input-panel .import-dropzone:not(.is-empty):not(.is-importing) { position: relative; padding: 8px 10px 8px 38px; text-align: left; }
+.sidebar .file-input-panel .import-dropzone:not(.is-empty):not(.is-importing) > svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); }
+.sidebar .file-input-panel .import-dropzone:not(.is-empty):not(.is-importing) .import-file-description { flex: 1; align-items: flex-start; text-align: left; padding: 0; }
+
+.style-panel .site-icon-circle { width: 30px; height: 20px; border-radius: 2px; }
+
+/* Compact typography across the workspace. */
+.app-shell { font-size: 11px; }
+.app-shell .app-header .brand-name { font-size: 14px; }
+.app-shell .sidebar .intro-section h1 { font-size: 16px; }
+.app-shell .sidebar .intro-section p { font-size: 10px; }
+.app-shell .sidebar .tabs button, .app-shell .sidebar .tabs button.active { font-size: 9px; }
+.app-shell .sidebar :is(.field-label,.mapping-label label,.setting-pair label,.import-upload-label,.analysis-tab,.action-button,.import-file-actions button,.import-sample,.cat-name) { font-size: 10px; }
+.app-shell .sidebar :is(.field-control,.import-select-wrap select,.setting-pair select,.setting-number input) { font-size: 10px; }
+.app-shell .sidebar :is(.field-help,.setting-pair label span,.import-help,.import-summary,.check-row small) { font-size: 9px; }
+.app-shell .sidebar .check-row strong { font-size: 10px; }
+.app-shell .sidebar .import-file-description strong { font-size: 10px; }
+.app-shell .sidebar .import-file-description span { font-size: 9px; }
+:root .app-shell .map-toolbar-minimal .map-search input { font-size: 11px; }
+:root .app-shell .map-toolbar-minimal .status-filter select { font-size: 10px; }
+.app-shell .data-preview-scroll table { font-size: 10px; }
+.app-shell :is(.data-preview-heading,.data-preview-pagination,.data-preview-search input) { font-size: 10px; }
+
+/* Match the navigation and search rows to the reference height. */
+.app-shell .sidebar .tabs { height: 52px; min-height: 52px; flex: 0 0 52px; }
+.app-shell .sidebar .tabs button, .app-shell .sidebar .tabs button.active { height: 36px; }
+.app-shell .sidebar .tabs button::after { bottom: -8px; }
+:root .app-shell .map-toolbar.map-toolbar-minimal { height: 52px; min-height: 52px; flex: 0 0 52px; padding: 0 12px; }
+:root .app-shell .map-toolbar-minimal .toolbar-search-group { height: 36px; }
+:root .app-shell .map-toolbar-minimal .toolbar-search-group .map-search,
+:root .app-shell .map-toolbar-minimal .map-search input,
+:root .app-shell .map-toolbar-minimal .status-filter select { height: 30px; }
+:root .app-shell .map-toolbar-minimal .toolbar-search-group .toolbar-divider { height: 22px; }
+.app-shell .sidebar .intro-section .intro-step { margin: 0 0 8px; color: var(--window-accent); font-size: 9px !important; font-weight: 750; letter-spacing: .1em; line-height: 1.5; }
+
+/* Quick fill-color selection, with a native custom color picker. */
+.fill-color-picker { margin: 2px 0 6px; }
+.fill-color-label { margin-bottom: 10px; color: var(--theme-text, #395652); font-size: 10px; font-weight: 700; }
+.fill-color-palette { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 5px; align-items: center; }
+.fill-color-swatch, .fill-color-custom { position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0; border: 0; border-radius: 3px; cursor: pointer; }
+.fill-color-swatch:hover { transform: translateY(-1px); }
+.fill-color-swatch[aria-pressed="true"] { outline: 2px solid var(--window-accent); outline-offset: 2px; box-shadow: inset 0 0 0 2px #fff; }
+.fill-color-swatch:focus-visible, .fill-color-custom:focus-within { outline: 2px solid var(--window-accent); outline-offset: 2px; }
+.fill-color-custom { display: grid; place-items: center; background: conic-gradient(#f43f5e,#f59e0b,#22c55e,#06b6d4,#6366f1,#a855f7,#f43f5e); }
+.fill-color-custom > span { width: 55%; height: 55%; border-radius: 2px; box-shadow: 0 1px 3px #0004; }
+.fill-color-custom input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+
+.style-panel .marker-icon-control { margin-top: 12px; margin-bottom: 6px; background: var(--theme-card, #f4f4f4); border-color: var(--theme-field-border, #c9c9c9); }
+.style-panel .marker-icon-control:hover { border-color: var(--window-accent); }
+
+/* Column names need the full panel width, rather than a narrow numeric field. */
+.app-shell .style-panel .setting-pair:has(> select) { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.app-shell .style-panel .setting-pair > select.field-control { width: 100%; max-width: 100%; min-width: 0; }
+.kmz-export-error { color: var(--theme-danger, #b0392c); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }

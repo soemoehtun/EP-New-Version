@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { Download, Map as MapIcon, Table2, X } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { loadMeasurements, persistMeasurements } from './utils/measurements';
 import { DataPreview } from './components/DataPreview';
 import { Header } from './components/Header';
@@ -19,14 +19,9 @@ export const App = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => window.matchMedia('(max-width: 760px)').matches);
   const [activeTab, setActiveTab] = useState('source');
   const [showPreview, setShowPreview] = useState(false);
-  const [workspaceTab, setWorkspaceTab] = useState('map');
-  const previewActive = showPreview && workspaceTab === 'data';
-  const changePreview = (value) => {
-    const next = typeof value === 'function' ? value(previewActive) : value;
-    setShowPreview(next);
-    setWorkspaceTab(next ? 'data' : 'map');
-  };
-  const closePreview = () => changePreview(false);
+  const [exportProgress, setExportProgress] = useState(null);
+  const [exportError, setExportError] = useState('');
+  const exportInFlight = useRef(false);
   const [mapTool, setMapTool] = useState(null);
   const [navigationCommand, setNavigationCommand] = useState(null);
   const [baseMap, setBaseMap] = useState('satellite');
@@ -313,27 +308,38 @@ export const App = () => {
   }, [mapping.SiteColorColumn, data, getUniqueValues, siteColorMode]);
 
   // Trigger KMZ Export
-  const handleExportKMZ = () => {
-    exportKMZ({
-      inputFilename: fileName,
-      filteredData: hasDrawn ? filteredData : data,
-      mapping,
-      legends,
-      globalIconScale,
-      kmlIconConfig: { ...siteIcon, color: defaultSiteColor, scale: 1 },
-      siteCategoryIcons,
-      defaultBeamwidth,
-      defaultRadius,
-      beamMode,
-      radiusMode,
-      defaultSectorColor,
-      defaultSiteColor,
-      siteColorMode,
-      colorMode,
-      colorRanges,
-      opacity,
-      visibility,
-    });
+  const handleExportKMZ = async () => {
+    if (exportInFlight.current) return;
+    exportInFlight.current = true;
+    setExportError('');
+    setExportProgress({ phase: 'Preparing KMZ', percent: 0 });
+    try {
+      await exportKMZ({
+        inputFilename: fileName,
+        filteredData: hasDrawn ? filteredData : data,
+        mapping,
+        legends,
+        globalIconScale,
+        kmlIconConfig: { ...siteIcon, color: defaultSiteColor, scale: 1 },
+        siteCategoryIcons,
+        defaultBeamwidth,
+        defaultRadius,
+        beamMode,
+        radiusMode,
+        defaultSectorColor,
+        defaultSiteColor,
+        siteColorMode,
+        colorMode,
+        colorRanges,
+        opacity,
+        visibility,
+      }, setExportProgress);
+    } catch (error) {
+      setExportError(error.message || 'KMZ export failed. Please try again.');
+    } finally {
+      exportInFlight.current = false;
+      setExportProgress(null);
+    }
   };
 
   // Clear All Data
@@ -426,8 +432,8 @@ export const App = () => {
                   if (updated.visible !== false) setMeasurementFocus({ ...updated, timestamp: Date.now() });
                 }}
                 onZoomMeasurement={(item) => { setMeasurementFocus({ ...item, timestamp: Date.now() }); setMapTool(null); }}
-                showPreview={previewActive}
-                setShowPreview={changePreview}
+                showPreview={showPreview}
+                setShowPreview={setShowPreview}
                 onDataLoaded={handleDataLoaded}
                 loading={loading}
                 importProgress={importProgress}
@@ -512,6 +518,8 @@ export const App = () => {
                   setIsDrawing(true);
                 }}
                 onExportKMZ={handleExportKMZ}
+                exportProgress={exportProgress}
+                exportError={exportError}
                 onClearData={handleClearData}
               />
             )}
@@ -519,14 +527,14 @@ export const App = () => {
         </aside>
 
         {/* Right Main Map Workspace */}
-        <main className="map-workspace">
+        <main className={`map-workspace${showPreview && data.length > 0 ? ' has-data-preview' : ''}`}>
           {/* Top Map Toolbar (Search & Filter) */}
           <MapToolbar
             baseMap={baseMap}
-            setBaseMap={value => { setWorkspaceTab('map'); setBaseMap(value); }}
+            setBaseMap={value => { setBaseMap(value); }}
             mapTool={mapTool}
-            setMapTool={value => { setWorkspaceTab('map'); setMapTool(value); }}
-            onNavigate={action => { setWorkspaceTab('map'); setNavigationCommand(previous => ({ action, sequence: (previous?.sequence || 0) + 1 })); }}
+            setMapTool={value => { setMapTool(value); }}
+            onNavigate={action => { setNavigationCommand(previous => ({ action, sequence: (previous?.sequence || 0) + 1 })); }}
             searchTerm={searchTerm}
             setSearchTerm={setSearchTerm}
             headers={headers}
@@ -538,19 +546,11 @@ export const App = () => {
             data={data}
             filteredData={filteredData}
             mapping={mapping}
-            onSelectSite={(item) => { setWorkspaceTab('map'); setFocusedSite(item); }}
+            onSelectSite={(item) => { setFocusedSite(item); }}
           />
 
-          <div className="workspace-tabs" role="tablist" aria-label="Workspace views">
-            <button type="button" role="tab" id="workspace-map-tab" aria-controls="workspace-map-panel" aria-selected={!previewActive} onClick={() => setWorkspaceTab('map')}><MapIcon size={14} aria-hidden="true" /> Map</button>
-            {showPreview && data.length > 0 && <div className={`workspace-data-tab${previewActive ? ' active' : ''}`}>
-              <button type="button" role="tab" id="workspace-data-tab" aria-controls="workspace-data-panel" aria-selected={previewActive} title={fileName} onClick={() => setWorkspaceTab('data')}><Table2 size={14} aria-hidden="true" /> Data Table</button>
-              <button type="button" className="workspace-tab-close" aria-label="Close data table tab" onClick={closePreview}><X size={13} aria-hidden="true" /></button>
-            </div>}
-          </div>
-
           {/* Map Frame */}
-          <div className="map-frame" id="workspace-map-panel" role="tabpanel" aria-labelledby="workspace-map-tab" hidden={previewActive}>
+          <div className="map-frame" id="workspace-map-panel" role="region" aria-label="Map">
             <MapView
               baseMap={baseMap}
               savedMeasurements={savedMeasurements}
@@ -583,7 +583,7 @@ export const App = () => {
               onOriginalRenderReady={finishOriginalImport}
             />
           </div>
-          {showPreview && data.length > 0 && <div className="workspace-data-panel" id="workspace-data-panel" role="tabpanel" aria-labelledby="workspace-data-tab" hidden={!previewActive}><DataPreview data={data} headers={headers} /></div>}
+          {showPreview && data.length > 0 && <div className="workspace-data-panel"><DataPreview data={data} headers={headers} onClose={() => setShowPreview(false)} /></div>}
         </main>
       </div>
     </div>

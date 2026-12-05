@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowDownUp, Download, Search } from 'lucide-react';
+import { ArrowDownUp, Download, Search, X } from 'lucide-react';
 import Papa from 'papaparse';
 
 const PAGE_SIZE = 100;
 const displayValue = (value) => value == null ? '' : typeof value === 'object' ? JSON.stringify(value) : String(value);
 
-export const DataPreview = ({ data, headers }) => {
+export const DataPreview = ({ data, headers, onClose }) => {
   const [page, setPage] = useState(0);
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState(null);
@@ -33,6 +33,7 @@ export const DataPreview = ({ data, headers }) => {
         <label className="data-preview-search"><Search size={15} aria-hidden="true" /><input aria-label="Search preview rows" placeholder="Search rows or attributes..." value={query} onChange={(event) => { setQuery(event.target.value); setPage(0); }} /></label>
         <span className="data-preview-count" aria-live="polite">{rows.length.toLocaleString()}{query ? ` / ${data.length.toLocaleString()}` : ''} rows</span>
         <button type="button" className="data-preview-export" onClick={exportCSV} disabled={!rows.length}><Download size={14} aria-hidden="true" />Export CSV</button>
+        {onClose && <button type="button" className="data-preview-close" aria-label="Close data preview" onClick={onClose}><X size={16} aria-hidden="true" /></button>}
       </div>
       <div className="data-preview-scroll" tabIndex={0} aria-label="Preview table">
         <table>
